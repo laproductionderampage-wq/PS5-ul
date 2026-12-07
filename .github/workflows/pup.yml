@@ -2,8 +2,8 @@ name: pup
 on:
   workflow_dispatch:
     inputs:
-      pup_url:
-        description: 'PUP URL (official CDN)'
+      pup_url:pc.ps5.update.playstation.net 14.22 
+    description: 'PUP URL (official CDN)'
         required: true
       tag: 14.22
       description: 'label, e.g. 14.22'
