@@ -547,4 +547,50 @@ const Chain = (() => {
           RW.bind(p);
           RW.grow();
           RW.free();
-          const mode 
+          const mode  = RW.reclaim();
+          if (mode === 'none') code = 'no-reclaim';
+          else if (mode === 'no-leak') code = 'no-leak';
+          else if (mode !== 'ctx') code = 'sb-only';
+        }
+      } catch (e) { code = 'throw'; }
+      codes.push(code);
+      say('trial ' + t + ': ' + code + ' (' + Math.round(performance.now() - t0) + 'ms)', code === 'pass' ? 'ok' : 'bad');
+    }
+    const ok = codes.filter(c => c === 'pass').length;
+    say('pass ' + ok + '/10', ok >= 3 ? 'ok' : 'bad');
+  };
+
+  $('hrep').onclick = () => {
+    const blob = new Blob([JSON.stringify({
+      ua: UA, fw: FW, att: ATT, mode: S.mode, version: $('ver').textContent,
+      leakCount: S.leak.length, leak: S.leak.slice(0, 64).map(e => e.v.toString(16)),
+      at: Date.now()
+    }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ul-report.json';
+    a.click();
+  };
+})();
+
+/* ── boot ───────────────────────────────────────────────────────────── */
+$('go').onclick = async () => {
+  const b = $('go');
+  b.disabled = true;
+  try { await Chain.run(); }
+  catch (e) { setSt('fail', 'bad'); log('fail: ' + e.message, 'bad'); }
+  finally { b.disabled = false; }
+};
+
+if (ATT > 0) {
+  log('resuming attempt ' + (ATT + 1) + ' after reload', 'warn');
+  $('go').click();
+}
+if (QS.get('harness')) $('harness').click();
+
+log('UL v2.0.0 ready — fw ' + (FW || '?'), 'dim');
+</script>
+</body>
+</html>
+
+
