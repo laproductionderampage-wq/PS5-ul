@@ -46,7 +46,7 @@ const log = (...a) => {
 };
 const die = (m) => { log('<span class=bad>' + m + '</span>'); throw new Error(m); };
 
-const m = navigator.userAgent.match(/PlayStation 5\s+([\d.]+)/i);
+const m = navigator.userAgent.match(/PlayStation\s*5[\/\s]+([\d.]+)/i);
 const FW = new URLSearchParams(location.search).get('fw') || (m && m[1]);
 document.getElementById('fw').textContent = 'fw ' + (FW || 'unknown');
 log('<span class=dim>' + navigator.userAgent + '</span>');
