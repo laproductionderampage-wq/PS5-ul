@@ -1,12 +1,12 @@
 name: pup
-on: 14.22
+on:
   workflow_dispatch:
     inputs:
       pup_url:
         description: 'PUP URL (official CDN)'
         required: true
-      tag:
-        description: 'label, e.g. 14.22'
+      tag: 14.22
+      description: 'label, e.g. 14.22'
         required: true
 permissions: { contents: read }
 jobs:
