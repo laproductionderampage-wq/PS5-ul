@@ -90,7 +90,12 @@ const CanvasRW = (() => {
   const rdL = (k) => live[S[k]];
   const wrL = (k, v) => { live[S[k]] = v; };
   const dashWrite = (v) => live.setLineDash(Array.from(v));
-  const dashRead = (n) => { const g = live.getLineDash(); const o = new Float64Array(n); o.set(g.subarray(0, n)); return o; };
+  const dashRead = (n) => {
+  const g = Array.from(live.getLineDash());
+  const o = new Float64Array(n);
+  for (let i = 0; i < n && i < g.length; i++) o[i] = g[i];
+  return o;
+};
   const probe = (log) => {
     const mk = { lineWidth:1.5, miterLimit:2.5, globalAlpha:0.5, lineDashOffset:3.5 };
     for (const k in mk) wr(k, mk[k]);
