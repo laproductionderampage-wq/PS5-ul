@@ -449,13 +449,28 @@ const Sym = (() => {
 })();
 
 /* ── 4. kernel stage ────────────────────────────────────────────────── */
-const Kernel = (() => {
+ const Kernel = (() => {
   const tryExploit = async () => {
-    log('kernel: CVE-2026-7270 execve memmove OOB — needs adapted exec target', 'dim');
-    log('kernel: CVE-2026-45251 poll/select UAF — needs pdfork in sandbox', 'dim');
-    log('kernel: sys_532 / 558 / 536 — Sony-specific, unvalidated on 14.2x', 'dim');
-    log('kernel: no 14.2x offsets — stopping at userland R/W', 'warn');
-    return false;
+    if (!window.__F) { log('finder: stage9 not loaded', 'bad'); return false; }
+    const read = async (a, n) => {
+      const out = new Uint8Array(n);
+      for (let o = 0; o < n; o += 256) {
+        const len = Math.min(256, n - o);
+        const blk = window.__RW.rd(BigInt(a) + BigInt(o), len);
+        out.set(new Uint8Array(blk.buffer, 0, len), o);
+      }
+      return out;
+    };
+    try {
+      const r = await window.__F.scan(read, window.__S.leak.map(e => e.v), log);
+      log('finder: ' + r.summary.verdict, r.summary.tier1 ? 'ok' : 'warn');
+      const blob = new Blob([JSON.stringify(window.__F.report(r), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'surface.json';
+      a.click();
+      return true;
+    } catch (e) { log('finder: ' + e.message, 'bad'); return false; }
   };
   return { tryExploit };
 })();
